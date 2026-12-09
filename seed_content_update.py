@@ -15,8 +15,10 @@ django.setup()
 
 from core.models import (
     CompanyInfo, CompanyFeature, HeroSlide,
-    Service, ServiceCategory, ProcessStep, FAQ, Statistic
+    Service, ServiceCategory, ProcessStep, FAQ, Statistic,
+    TeamMember,
 )
+from django.core.files import File
 
 print("=" * 60)
 print("  VAAM Content Update — Seeding accurate company data")
@@ -833,9 +835,172 @@ for s_data in stats_data:
 print(f"  ✓ {len(stats_data)} statistics created")
 
 # ============================================================
+# 8. TEAM MEMBERS
+# ============================================================
+print("\n[8/8] Updating TeamMembers...")
+TeamMember.objects.all().delete()
+
+TEAM_MEMBERS = [
+    {
+        'order': 1,
+        'photo_file': 'araz_mammadov.jpg',
+        'name_en': 'Araz Mammadov',
+        'name_ru': 'Арас Маммадов',
+        'name_tr': 'Araz Mammadov',
+        'name_ar': 'أراز ممدوف',
+        'position_en': 'Chief Executive Officer (CEO)',
+        'position_ru': 'Генеральный директор (CEO)',
+        'position_tr': 'Genel Müdür (CEO)',
+        'position_ar': 'الرئيس التنفيذي (CEO)',
+        'bio_en': (
+            'Araz Mammadov is the CEO of VAAM Import and Export Trading Co., LTD '
+            'with over 10 years of experience in international trade and industrial '
+            'equipment supply. He specializes in building global supplier networks '
+            'and managing large-scale procurement projects across Asia and CIS markets.'
+        ),
+        'bio_ru': (
+            'Арас Маммадов — генеральный директор VAAM Import and Export Trading Co., LTD '
+            'с более чем 10-летним опытом в международной торговле и поставках промышленного '
+            'оборудования. Он специализируется на построении глобальных сетей поставщиков '
+            'и управлении крупными проектами закупок на рынках Азии и СНГ.'
+        ),
+        'bio_tr': (
+            "Araz Mammadov, VAAM İthalat ve İhracat Ticaret A.Ş.'nin CEO'sudur ve "
+            'uluslararası ticaret ile endüstriyel ekipman tedariği alanında 10 yılı aşkın '
+            'deneyime sahiptir. Asya ve BDT pazarlarında küresel tedarikçi ağları kurma '
+            've büyük ölçekli tedarik projelerini yönetme konusunda uzmanlaşmıştır.'
+        ),
+        'bio_ar': (
+            'أراز ممدوف هو الرئيس التنفيذي لشركة VAAM للاستيراد والتصدير التجارية، '
+            'ولديه أكثر من 10 سنوات من الخبرة في التجارة الدولية وتوريد المعدات الصناعية. '
+            'يتخصص في بناء شبكات موردين عالمية وإدارة مشاريع المشتريات الكبيرة '
+            'في أسواق آسيا ورابطة الدول المستقلة.'
+        ),
+    },
+    {
+        'order': 2,
+        'photo_file': 'luo_xiaoyan.jpg',
+        'name_en': 'Luo Xiaoyan',
+        'name_ru': 'Луо Сяоянь',
+        'name_tr': 'Luo Xiaoyan',
+        'name_ar': 'لو شياويان',
+        'position_en': 'Sales Manager',
+        'position_ru': 'Менеджер по продажам',
+        'position_tr': 'Satış Müdürü',
+        'position_ar': 'مدير المبيعات',
+        'bio_en': (
+            'Luo Xiaoyan is responsible for international sales operations and client '
+            'relations in the Asian market. She specializes in B2B negotiations and '
+            'building long-term partnerships with global clients.'
+        ),
+        'bio_ru': (
+            'Луо Сяоянь отвечает за международные продажи и работу с клиентами на '
+            'азиатском рынке. Она специализируется на переговорах в сфере B2B и '
+            'построении долгосрочных партнёрских отношений с международными клиентами.'
+        ),
+        'bio_tr': (
+            'Luo Xiaoyan, Asya pazarında uluslararası satış operasyonlarından ve müşteri '
+            'ilişkilerinden sorumludur. B2B müzakerelerinde ve küresel müşterilerle '
+            'uzun vadeli ortaklıklar kurmada uzmanlaşmıştır.'
+        ),
+        'bio_ar': (
+            'لو شياويان مسؤولة عن عمليات المبيعات الدولية وعلاقات العملاء في السوق الآسيوية. '
+            'تتخصص في مفاوضات B2B وبناء شراكات طويلة الأمد مع العملاء العالميين.'
+        ),
+    },
+    {
+        'order': 3,
+        'photo_file': 'mao_yanhong.jpg',
+        'name_en': 'Mao Yanhong',
+        'name_ru': 'Мао Яньхун',
+        'name_tr': 'Mao Yanhong',
+        'name_ar': 'ماو يانهونغ',
+        'position_en': 'Procurement Specialist',
+        'position_ru': 'Специалист по закупкам',
+        'position_tr': 'Satın Alma Uzmanı',
+        'position_ar': 'أخصائية المشتريات',
+        'bio_en': (
+            'Mao Yanhong manages supplier sourcing and purchasing operations. She ensures '
+            'product quality, competitive pricing, and efficient supply chain coordination '
+            'with manufacturing partners.'
+        ),
+        'bio_ru': (
+            'Мао Яньхун управляет поиском поставщиков и закупочными операциями. Она '
+            'обеспечивает качество продукции, конкурентные цены и эффективную координацию '
+            'цепочки поставок с производственными партнёрами.'
+        ),
+        'bio_tr': (
+            'Mao Yanhong, tedarikçi araştırması ve satın alma operasyonlarını yönetmektedir. '
+            'Ürün kalitesini, rekabetçi fiyatlandırmayı ve üretim ortaklarıyla verimli '
+            'tedarik zinciri koordinasyonunu sağlamaktadır.'
+        ),
+        'bio_ar': (
+            'ماو يانهونغ تدير عمليات البحث عن الموردين والمشتريات. تضمن جودة المنتجات '
+            'والتسعير التنافسي والتنسيق الفعال لسلسلة التوريد مع شركاء التصنيع.'
+        ),
+    },
+    {
+        'order': 4,
+        'photo_file': 'hao_liu.jpg',
+        'name_en': 'Hao Liu',
+        'name_ru': 'Хао Лю',
+        'name_tr': 'Hao Liu',
+        'name_ar': 'هاو ليو',
+        'position_en': 'Logistics Manager',
+        'position_ru': 'Менеджер по логистике',
+        'position_tr': 'Lojistik Müdürü',
+        'position_ar': 'مدير اللوجستيات',
+        'bio_en': (
+            'Hao Liu oversees shipment planning and international logistics. He ensures '
+            'timely delivery and smooth transportation processes across multiple countries.'
+        ),
+        'bio_ru': (
+            'Хао Лю контролирует планирование отправок и международную логистику. Он '
+            'обеспечивает своевременную доставку и бесперебойные транспортные процессы '
+            'во многих странах.'
+        ),
+        'bio_tr': (
+            'Hao Liu, sevkiyat planlaması ve uluslararası lojistiği denetlemektedir. '
+            'Birden fazla ülkede zamanında teslimat ve sorunsuz nakliye süreçlerini '
+            'sağlamaktadır.'
+        ),
+        'bio_ar': (
+            'هاو ليو يشرف على تخطيط الشحنات واللوجستيات الدولية. يضمن التسليم في '
+            'الوقت المناسب وسلاسة عمليات النقل عبر دول متعددة.'
+        ),
+    },
+]
+
+import os as _os
+from django.conf import settings as _settings
+
+_media_team = _os.path.join(_settings.MEDIA_ROOT, 'team')
+_os.makedirs(_media_team, exist_ok=True)
+
+for _m in TEAM_MEMBERS:
+    _photo_file = _m.pop('photo_file')
+    _member = TeamMember.objects.create(
+        is_active=True,
+        facebook='',
+        linkedin='',
+        twitter='',
+        **_m,
+    )
+    _photo_path = _os.path.join(_media_team, _photo_file)
+    if _os.path.exists(_photo_path):
+        with open(_photo_path, 'rb') as _f:
+            _member.photo.save(_photo_file, File(_f), save=True)
+        print(f"  ✓ {_m['name_en']} — photo saved")
+    else:
+        print(f"  ⚠ {_m['name_en']} — photo NOT found at {_photo_path}")
+
+print(f"  ✓ {len(TEAM_MEMBERS)} team members created")
+
+# ============================================================
 print("\n" + "=" * 60)
 print("  ✅ Content update complete!")
 print("  Updated: CompanyInfo, Features, HeroSlides,")
-print("           Services, ProcessSteps, FAQs, Statistics")
+print("           Services, ProcessSteps, FAQs, Statistics,")
+print("           TeamMembers")
 print("  Languages: EN, RU, TR, AR")
 print("=" * 60)
