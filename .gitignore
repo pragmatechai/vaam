@@ -48,3 +48,7 @@ logs/
 # Canva OAuth tokens
 .env.canva
 canva_oauth.py
+
+# Backups (contain secrets/personal data)
+vaam_backup_*
+*.dump

@@ -6,10 +6,10 @@ set -e
 # Run this ONCE on a fresh Ubuntu droplet
 # =============================================
 
-SERVER_IP="165.227.145.122"
+SERVER_IP="142.93.115.155"
 DB_NAME="vaam_db"
 DB_USER="vaam_user"
-DB_PASSWORD="Qartdere1@"
+DB_PASSWORD="${DB_PASSWORD:-$(python3 -c 'import secrets; print(secrets.token_hex(16))')}"  # random unless exported
 APP_USER="vaam"
 APP_DIR="/home/$APP_USER/app"
 GITHUB_REPO="https://github.com/pragmatechai/vaam.git"
@@ -74,7 +74,7 @@ echo "[8/10] Creating environment file..."
 cat > $APP_DIR/.env << EOF
 DJANGO_SECRET_KEY=$(python3 -c 'import secrets; print(secrets.token_urlsafe(50))')
 DJANGO_DEBUG=False
-DJANGO_ALLOWED_HOSTS=$SERVER_IP
+DJANGO_ALLOWED_HOSTS=$SERVER_IP,vaamglobal.com,www.vaamglobal.com
 DB_ENGINE=django.db.backends.postgresql
 DB_NAME=$DB_NAME
 DB_USER=$DB_USER
