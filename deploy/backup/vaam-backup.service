@@ -1,0 +1,7 @@
+[Unit]
+Description=VAAM database + media backup
+After=postgresql.service
+
+[Service]
+Type=oneshot
+ExecStart=/home/vaam/app/deploy/backup/vaam-backup.sh

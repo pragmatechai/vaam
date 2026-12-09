@@ -26,7 +26,15 @@
         {% if team_members %}
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {% for member in team_members %}
-            <div class="group relative bg-white rounded-2xl border border-slate-200/80 overflow-hidden hover:shadow-xl hover:border-primary-200/60 transition-all duration-300">
+            <div class="group relative bg-white rounded-2xl border border-slate-200/80 overflow-hidden hover:shadow-xl hover:border-primary-200/60 transition-all duration-300 cursor-pointer"
+                 onclick="openMemberModal(this)"
+                 data-name="{{ member.name|escapejs }}"
+                 data-position="{{ member.position|escapejs }}"
+                 data-bio="{{ member.bio|escapejs }}"
+                 data-photo="{% if member.photo %}{{ member.photo.url }}{% endif %}"
+                 data-linkedin="{{ member.linkedin|default:''|escapejs }}"
+                 data-facebook="{{ member.facebook|default:''|escapejs }}"
+                 data-twitter="{{ member.twitter|default:''|escapejs }}">
                 <div class="aspect-[3/4] overflow-hidden bg-slate-100">
                     {% if member.photo %}
                     <img src="{{ member.photo.url }}" alt="{{ member.name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
@@ -35,6 +43,11 @@
                         <i class="fas fa-user text-5xl text-primary-300"></i>
                     </div>
                     {% endif %}
+                    <div class="absolute inset-0 bg-primary-900/0 group-hover:bg-primary-900/10 transition-all duration-300 flex items-center justify-center">
+                        <span class="opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-white/90 backdrop-blur-sm text-primary-700 text-xs font-semibold px-3 py-1.5 rounded-full shadow">
+                            <i class="fas fa-expand-alt mr-1"></i> {% trans "View Profile" %}
+                        </span>
+                    </div>
                 </div>
                 <div class="p-5">
                     <h3 class="font-bold text-slate-900 text-lg">{{ member.name }}</h3>
@@ -44,9 +57,9 @@
                     {% endif %}
                     {% if member.linkedin or member.facebook or member.twitter %}
                     <div class="flex gap-2 mt-4 pt-4 border-t border-slate-100">
-                        {% if member.linkedin %}<a href="{{ member.linkedin }}" target="_blank" class="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-slate-400 hover:bg-primary-50 hover:text-primary-600 transition-all"><i class="fab fa-linkedin-in text-xs"></i></a>{% endif %}
-                        {% if member.facebook %}<a href="{{ member.facebook }}" target="_blank" class="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-slate-400 hover:bg-primary-50 hover:text-primary-600 transition-all"><i class="fab fa-facebook-f text-xs"></i></a>{% endif %}
-                        {% if member.twitter %}<a href="{{ member.twitter }}" target="_blank" class="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-slate-400 hover:bg-primary-50 hover:text-primary-600 transition-all"><i class="fab fa-twitter text-xs"></i></a>{% endif %}
+                        {% if member.linkedin %}<a href="{{ member.linkedin }}" target="_blank" onclick="event.stopPropagation()" class="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-slate-400 hover:bg-primary-50 hover:text-primary-600 transition-all"><i class="fab fa-linkedin-in text-xs"></i></a>{% endif %}
+                        {% if member.facebook %}<a href="{{ member.facebook }}" target="_blank" onclick="event.stopPropagation()" class="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-slate-400 hover:bg-primary-50 hover:text-primary-600 transition-all"><i class="fab fa-facebook-f text-xs"></i></a>{% endif %}
+                        {% if member.twitter %}<a href="{{ member.twitter }}" target="_blank" onclick="event.stopPropagation()" class="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-slate-400 hover:bg-primary-50 hover:text-primary-600 transition-all"><i class="fab fa-twitter text-xs"></i></a>{% endif %}
                     </div>
                     {% endif %}
                 </div>
@@ -64,6 +77,124 @@
         {% endif %}
     </div>
 </section>
+
+<!-- MEMBER MODAL -->
+<div id="memberModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" aria-modal="true" role="dialog">
+    <!-- Backdrop -->
+    <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onclick="closeMemberModal()"></div>
+    <!-- Panel -->
+    <div class="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl overflow-hidden animate-modal">
+        <!-- Close button -->
+        <button onclick="closeMemberModal()" class="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500 hover:text-slate-700 transition-all">
+            <i class="fas fa-times text-sm"></i>
+        </button>
+
+        <div class="flex flex-col sm:flex-row">
+            <!-- Photo column -->
+            <div class="w-full sm:w-56 flex-shrink-0 bg-slate-100">
+                <div id="modalPhotoWrap" class="w-full h-64 sm:h-full overflow-hidden">
+                    <img id="modalPhoto" src="" alt="" class="w-full h-full object-cover object-top">
+                </div>
+                <div id="modalNoPhoto" class="hidden w-full h-64 sm:h-full flex items-center justify-center bg-gradient-to-br from-primary-50 to-primary-100">
+                    <i class="fas fa-user text-6xl text-primary-300"></i>
+                </div>
+            </div>
+
+            <!-- Content column -->
+            <div class="flex-1 p-7 flex flex-col">
+                <!-- Badge -->
+                <span class="inline-flex items-center gap-1.5 self-start px-3 py-1 rounded-full bg-primary-50 border border-primary-100 text-primary-600 text-xs font-semibold mb-4">
+                    <i class="fas fa-users text-[10px]"></i> {% trans "Team Member" %}
+                </span>
+
+                <h2 id="modalName" class="text-2xl font-bold text-slate-900 leading-tight"></h2>
+                <p id="modalPosition" class="text-primary-600 font-semibold mt-1 mb-5"></p>
+
+                <div class="w-10 h-0.5 bg-primary-200 mb-5"></div>
+
+                <p id="modalBio" class="text-slate-600 text-sm leading-relaxed flex-1"></p>
+
+                <!-- Social links -->
+                <div id="modalSocial" class="hidden flex gap-3 mt-6 pt-5 border-t border-slate-100">
+                    <a id="modalLinkedin" href="#" target="_blank" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0077b5]/10 text-[#0077b5] text-xs font-semibold hover:bg-[#0077b5]/20 transition-all">
+                        <i class="fab fa-linkedin-in"></i> LinkedIn
+                    </a>
+                    <a id="modalFacebook" href="#" target="_blank" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#1877f2]/10 text-[#1877f2] text-xs font-semibold hover:bg-[#1877f2]/20 transition-all">
+                        <i class="fab fa-facebook-f"></i> Facebook
+                    </a>
+                    <a id="modalTwitter" href="#" target="_blank" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-100 text-slate-600 text-xs font-semibold hover:bg-slate-200 transition-all">
+                        <i class="fab fa-twitter"></i> Twitter
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+@keyframes modalIn {
+    from { opacity: 0; transform: scale(0.95) translateY(12px); }
+    to   { opacity: 1; transform: scale(1)    translateY(0); }
+}
+.animate-modal { animation: modalIn 0.22s ease-out both; }
+</style>
+
+<script>
+function openMemberModal(card) {
+    const name     = card.dataset.name;
+    const position = card.dataset.position;
+    const bio      = card.dataset.bio;
+    const photo    = card.dataset.photo;
+    const linkedin = card.dataset.linkedin;
+    const facebook = card.dataset.facebook;
+    const twitter  = card.dataset.twitter;
+
+    document.getElementById('modalName').textContent     = name;
+    document.getElementById('modalPosition').textContent = position;
+    document.getElementById('modalBio').textContent      = bio;
+
+    const photoEl   = document.getElementById('modalPhoto');
+    const photoWrap = document.getElementById('modalPhotoWrap');
+    const noPhoto   = document.getElementById('modalNoPhoto');
+
+    if (photo) {
+        photoEl.src = photo;
+        photoEl.alt = name;
+        photoWrap.classList.remove('hidden');
+        noPhoto.classList.add('hidden');
+    } else {
+        photoWrap.classList.add('hidden');
+        noPhoto.classList.remove('hidden');
+    }
+
+    const liEl = document.getElementById('modalLinkedin');
+    const fbEl = document.getElementById('modalFacebook');
+    const twEl = document.getElementById('modalTwitter');
+    const social = document.getElementById('modalSocial');
+
+    liEl.href = linkedin; liEl.classList.toggle('hidden', !linkedin);
+    fbEl.href = facebook; fbEl.classList.toggle('hidden', !facebook);
+    twEl.href = twitter;  twEl.classList.toggle('hidden', !twitter);
+    social.classList.toggle('hidden', !linkedin && !facebook && !twitter);
+    if (linkedin || facebook || twitter) social.classList.add('flex');
+
+    const modal = document.getElementById('memberModal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeMemberModal() {
+    const modal = document.getElementById('memberModal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+    document.body.style.overflow = '';
+}
+
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeMemberModal();
+});
+</script>
 
 <!-- COMPANY INFO -->
 {% if company_info %}
